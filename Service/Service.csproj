@@ -14,6 +14,9 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Application\Application.csproj" />
+    <ProjectReference Include="..\Adapter.InMemoryEventRepository\Adapter.InMemoryEventRepository.csproj" />
+    <ProjectReference Include="..\ReplayService\ReplayService.csproj" />
   </ItemGroup>
+  
 
 </Project>

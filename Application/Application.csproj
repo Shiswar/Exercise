@@ -10,4 +10,8 @@
 		<InternalsVisibleTo Include="Application.Tests" />
 	</ItemGroup>
 
+	<!-- <ItemGroup> -->
+		<!-- <ProjectReference Include="..\Service\Service.csproj" /> -->
+	<!-- </ItemGroup> -->
+
 </Project>
