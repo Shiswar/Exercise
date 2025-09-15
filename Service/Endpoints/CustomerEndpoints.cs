@@ -1,7 +1,6 @@
 ﻿using Application;
 using Application.Commands;
-using Application.Events;
-using Microsoft.AspNetCore.Http.HttpResults;
+using Microsoft.AspNetCore.Mvc;
 using Service.DataContracts;
 
 namespace Service.Endpoints;
@@ -14,37 +13,41 @@ internal static class CustomerEndpoints
 
         group.MapPost(
             "/",
-            (CreateCustomer createCustomer, ICommandHandler<CreateCustomerCommand, string> handler) =>
-                handler.Handle(new CreateCustomerCommand(createCustomer.FirstName, createCustomer.LastName, createCustomer.EmailAddress)));
+            (CreateCustomer createCustomer, ICommandHandler<CreateCustomerCommand, HandlerResult<string>> handler) =>
+            {
+                HandlerResult<string> result = handler.Handle(new CreateCustomerCommand(createCustomer.FirstName, createCustomer.LastName, createCustomer.EmailAddress));
+                return result.Success ? result.Value : result.Error;
+            });
 
         group.MapPut(
             "/",
-            (Customer updateCustomer, ICommandHandler<UpdateCustomerCommand, string> handler) =>
-                handler.Handle(new UpdateCustomerCommand(updateCustomer.CustomerID, updateCustomer.FirstName, updateCustomer.LastName, updateCustomer.EmailAddress)));
-
-        group.MapGet(
-            "/",
-            (string customerID, ICommandHandler<string, CustomerAggregate> handler) =>
+            (Customer updateCustomer, ICommandHandler<UpdateCustomerCommand, HandlerResult<string>> handler) =>
             {
-                CustomerAggregate customerAggregate = handler.Handle(customerID);
 
-                if (customerAggregate == null)
-                {
-                    return Results.NotFound();
-                }
-
-                Customer customer = new Customer
-                (
-                    customerAggregate.Id,
-                    customerAggregate.FirstName,
-                    customerAggregate.LastName,
-                    customerAggregate.Email
-                );
-
-                return Results.Ok(customer);
+                HandlerResult<string> result = handler.Handle(new UpdateCustomerCommand(updateCustomer.CustomerID, updateCustomer.FirstName, updateCustomer.LastName, updateCustomer.EmailAddress));
+                return result.Success ? result.Value : result.Error;
 
             });
 
+        group.MapGet(
+            "/{customerID}",
+            (string customerID, [FromServices] ICommandHandler<string, HandlerResult<CustomerAggregate>> handler) =>
+            {
+                HandlerResult<CustomerAggregate> result = handler.Handle(customerID);
 
+                if (result.Success)
+                {
+                    CustomerAggregate customerAggregate = result.Value;
+                    Customer customer = new Customer
+                    (
+                        customerAggregate.Id,
+                        customerAggregate.FirstName,
+                        customerAggregate.LastName,
+                        customerAggregate.Email
+                    );
+                    return Results.Ok(customer);
+                }
+                return Results.NotFound(result.Error);
+            });
     }
 }

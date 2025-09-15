@@ -12,9 +12,9 @@ internal static class Configuration
             .Services
             .AddEndpointsApiExplorer()
             .AddSwaggerGen()
-            .AddScoped<ICommandHandler<CreateCustomerCommand, string>, CreateCustomerHandler>()
-            .AddScoped<ICommandHandler<UpdateCustomerCommand, string>, UpdateCustomerHandler>()
-            .AddScoped<ICommandHandler<string, CustomerAggregate>, GetCustomerHandler>();
+            .AddScoped<ICommandHandler<CreateCustomerCommand, HandlerResult<string>>, CreateCustomerHandler>()
+            .AddScoped<ICommandHandler<UpdateCustomerCommand, HandlerResult<string>>, UpdateCustomerHandler>()
+            .AddScoped<ICommandHandler<string, HandlerResult<CustomerAggregate>>, GetCustomerHandler>();
     }
 
     internal static void RegisterMiddleware(this WebApplication app)

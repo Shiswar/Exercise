@@ -7,6 +7,8 @@ public class CustomerAggregate
     public string LastName { get; private set; }
     public string Email { get; private set; }
 
+
+    // Unsure if apply should go here, could create a new class to handle applying events
     internal void Apply(CustomerCreatedEvent e)
     {
         Id = e.CustomerId;
